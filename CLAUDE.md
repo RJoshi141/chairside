@@ -55,10 +55,11 @@ pnpm db:migrate     # apply migrations, refresh db/schema.sql
 pnpm db:seed        # load Fern & Fade
 pnpm db:reset       # drop, migrate, seed
 pnpm db:new <name>  # new migration file
+pnpm db:types       # regenerate src/db/types.ts from the live schema (run after migrating)
 pnpm dev            # Next dev server; GET /api/health checks the DB
 pnpm typecheck      # next typegen + tsc
 pnpm lint
-pnpm test           # vitest
+pnpm test           # vitest; needs a migrated + seeded DB
 ```
 
 Evals: to be added.

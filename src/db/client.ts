@@ -1,15 +1,15 @@
 import { Kysely, PostgresDialect } from "kysely";
 import { Pool } from "pg";
-import type { Database } from "./types";
+import type { DB } from "./types";
 
 // One pool per process. In dev, Next hot-reloads modules, so stash it on
 // globalThis or every reload leaks a pool.
-const globalForDb = globalThis as unknown as { db?: Kysely<Database> };
+const globalForDb = globalThis as unknown as { db?: Kysely<DB> };
 
-function createDb(): Kysely<Database> {
+function createDb(): Kysely<DB> {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) throw new Error("DATABASE_URL is not set");
-  return new Kysely<Database>({
+  return new Kysely<DB>({
     dialect: new PostgresDialect({ pool: new Pool({ connectionString, max: 10 }) }),
   });
 }

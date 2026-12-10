@@ -13,9 +13,10 @@
     "db:migrate": "dbmate --migrations-dir db/migrations --schema-file db/schema.sql up",
     "db:rollback": "dbmate --migrations-dir db/migrations --schema-file db/schema.sql rollback",
     "db:new": "dbmate --migrations-dir db/migrations new",
-    "db:seed": "dotenv -e .env -- sh -c \"psql \\\"$DATABASE_URL\\\" -v ON_ERROR_STOP=1 -f db/seed.sql\"",
+    "db:seed": "dotenv -e .env -- sh -c 'psql \"$DATABASE_URL\" -q -v ON_ERROR_STOP=1 -f db/seed.sql'",
     "db:reset": "dbmate --migrations-dir db/migrations --schema-file db/schema.sql drop && pnpm db:migrate && pnpm db:seed",
-    "test": "vitest run"
+    "test": "dotenv -e .env -- vitest run",
+    "db:types": "dotenv -e .env -- kysely-codegen --dialect postgres --out-file src/db/types.ts --exclude-pattern schema_migrations"
   },
   "dependencies": {
     "kysely": "^0.29.9",
@@ -34,6 +35,7 @@
     "dotenv-cli": "^11.1.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
+    "kysely-codegen": "^0.20.0",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
     "typescript": "^5",

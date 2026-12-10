@@ -31,3 +31,21 @@ Each eval run gets a fresh database branch: run the scenarios, assert on real ro
 
 ## 2026-12-10: Docker Postgres for local dev
 Day-to-day dev runs against Postgres 16 in Docker on port 5433, so there's no account needed to get started and it works offline. Same major version as Neon, so the exclusion constraints and range types behave the same. Neon comes in with the evals, where branching is the point.
+
+## 2026-12-10: Buffer lives inside the booked range
+Each appointment stores `blocked_until` (end + shop buffer), and the exclusion constraint runs on `[starts_at, blocked_until)`. So the database enforces the 10 minute gap as well as preventing overlap, and the app can't forget it. `blocked_until` is stored rather than derived because `timestamptz + interval` isn't immutable and can't back a generated column.
+
+## 2026-12-10: Consult rule enforced by a trigger too
+The booking endpoints reject `requires_consult` services, and a trigger on `appointments` rejects them again. Endpoints are the first line; the trigger covers any other code path that writes the table, including future ones.
+
+## 2026-12-10: Stylist must offer the service, via foreign key
+`appointments (stylist_id, service_id)` references `stylist_services`, so "Jordan does balayage" can't be written. For consult-only services the link records who does the consult, which the trigger above keeps from becoming a booking.
+
+## 2026-12-10: Availability is shop hours ∩ stylist hours
+Both are stored as wall-clock `time` per ISO weekday in the shop's timezone. Stylist schedules are staggered in the seed (Jordan off Saturday, Priya starting at noon Tuesday) so evals have real gaps to hit.
+
+## 2026-12-10: Generated Kysely types
+`kysely-codegen` writes `src/db/types.ts` from the live schema. The migrations stay the single source of truth and the types can't drift.
+
+## 2026-12-10: Idempotency keys in the schema
+Appointments carry an optional `idempotency_key` (the tool-call id), callbacks are unique per `(call_id, reason)`, and webhooks go through a `webhook_events` ledger keyed on `(provider, dedupe_key)`. Retries hit a unique constraint instead of creating rows.
