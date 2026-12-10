@@ -47,4 +47,18 @@ evals/           scenarios, runner, judge
 
 ## Commands
 
-To be filled in as the project is set up (dev, migrate, seed, evals).
+Local Postgres runs in Docker on port 5433. `DATABASE_URL` lives in `.env` (dbmate) and `.env.local` (Next); copy both from `.env.example`.
+
+```
+pnpm db:up          # start Postgres (docker compose)
+pnpm db:migrate     # apply migrations, refresh db/schema.sql
+pnpm db:seed        # load Fern & Fade
+pnpm db:reset       # drop, migrate, seed
+pnpm db:new <name>  # new migration file
+pnpm dev            # Next dev server; GET /api/health checks the DB
+pnpm typecheck      # next typegen + tsc
+pnpm lint
+pnpm test           # vitest
+```
+
+Evals: to be added.

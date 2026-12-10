@@ -1,0 +1,43 @@
+{
+  "name": "chairside",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "db:up": "docker compose up -d --wait db",
+    "db:down": "docker compose down",
+    "db:migrate": "dbmate --migrations-dir db/migrations --schema-file db/schema.sql up",
+    "db:rollback": "dbmate --migrations-dir db/migrations --schema-file db/schema.sql rollback",
+    "db:new": "dbmate --migrations-dir db/migrations new",
+    "db:seed": "dotenv -e .env -- sh -c \"psql \\\"$DATABASE_URL\\\" -v ON_ERROR_STOP=1 -f db/seed.sql\"",
+    "db:reset": "dbmate --migrations-dir db/migrations --schema-file db/schema.sql drop && pnpm db:migrate && pnpm db:seed",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "kysely": "^0.29.9",
+    "next": "16.5.1",
+    "pg": "^8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "dbmate": "^2.39.0",
+    "dotenv-cli": "^11.1.0",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "tailwindcss": "4.3.3",
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  },
+  "packageManager": "pnpm@10.20.0"
+}

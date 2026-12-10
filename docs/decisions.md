@@ -28,3 +28,6 @@ The interesting Postgres pieces (exclusion constraints on `tstzrange`, availabil
 
 ## 2026-12-09: Neon, so evals get their own branch
 Each eval run gets a fresh database branch: run the scenarios, assert on real rows, throw the branch away.
+
+## 2026-12-10: Docker Postgres for local dev
+Day-to-day dev runs against Postgres 16 in Docker on port 5433, so there's no account needed to get started and it works offline. Same major version as Neon, so the exclusion constraints and range types behave the same. Neon comes in with the evals, where branching is the point.
