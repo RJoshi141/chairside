@@ -49,3 +49,21 @@ Both are stored as wall-clock `time` per ISO weekday in the shop's timezone. Sty
 
 ## 2026-12-10: Idempotency keys in the schema
 Appointments carry an optional `idempotency_key` (the tool-call id), callbacks are unique per `(call_id, reason)`, and webhooks go through a `webhook_events` ledger keyed on `(provider, dedupe_key)`. Retries hit a unique constraint instead of creating rows.
+
+## 2026-12-10: Availability is one SQL function, shared by booking
+`candidate_slots()` generates every bookable start (15 minute grid, hours intersection, buffer, lead time, horizon) and Postgres does the timezone conversion. `book` and `reschedule` call the same function for the requested day and only accept a start it returns. That's how "the agent only offers slots from `check_availability`" holds on the server: an invented time simply isn't in the set. The exclusion constraint still settles races.
+
+## 2026-12-10: Booking policy as constants
+15 minute grid, 1 hour minimum lead, 60 day horizon, 3 options per availability check, searches of at most 14 days. They live in `src/lib/policy.ts` rather than on the shop row because there's no settings UI in v1.
+
+## 2026-12-10: "Anyone" goes to the least-booked stylist
+When several stylists are free at the same start, the one with the fewest bookings that day gets offered. Spreads work across chairs instead of filling one stylist first.
+
+## 2026-12-10: Options spread across the window
+Availability returns up to 3 openings picked from equal thirds of the span of openings, so the agent says "10, 12:45 or 3:30" rather than three back-to-back times.
+
+## 2026-12-10: Phone number is the lookup key, and gates changes
+No caller ID in v1, so clients are keyed by normalized E.164 phone. Reschedule and cancel take the phone along with the appointment id and only act if they match, so the agent can't touch someone else's appointment with a guessed or misheard id. The name on file isn't overwritten by later calls.
+
+## 2026-12-10: Separate test database
+Tests rebuild `chairside_test` from migrations and seed on every run and never touch the dev database. Files run serially against it.

@@ -1,16 +1,19 @@
 // Checks the guarantees that live in the database itself, not in app code.
-// Needs a migrated + seeded DB (pnpm db:reset). Every test runs in a transaction
+// Runs against the test DB that test/global-setup.ts rebuilds. Every test runs in a transaction
 // that is rolled back, so the seed is never modified.
 import { Client } from "pg";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { db } from "./client";
+import { resetActivity, SHOP } from "../../test/helpers";
 
-const SHOP = "f3a0f3a0-0000-4000-8000-000000000001";
 const pg = new Client({ connectionString: process.env.DATABASE_URL });
 
 const ids: Record<string, string> = {};
 let clientId: string;
 
 beforeAll(async () => {
+  await resetActivity(); // other test files leave rows behind in the shared test DB
+  await db.destroy();
   await pg.connect();
   const { rows: st } = await pg.query("select id, name from stylists where shop_id = $1", [SHOP]);
   for (const r of st) ids[r.name] = r.id;

@@ -47,7 +47,7 @@ evals/           scenarios, runner, judge
 
 ## Commands
 
-Local Postgres runs in Docker on port 5433. `DATABASE_URL` lives in `.env` (dbmate) and `.env.local` (Next); copy both from `.env.example`.
+Local Postgres runs in Docker on port 5433. `DATABASE_URL`, `TEST_DATABASE_URL` and `SHOP_ID` lives in `.env` (dbmate) and `.env.local` (Next); copy both from `.env.example`.
 
 ```
 pnpm db:up          # start Postgres (docker compose)
@@ -59,7 +59,7 @@ pnpm db:types       # regenerate src/db/types.ts from the live schema (run after
 pnpm dev            # Next dev server; GET /api/health checks the DB
 pnpm typecheck      # next typegen + tsc
 pnpm lint
-pnpm test           # vitest; needs a migrated + seeded DB
+pnpm test           # vitest; rebuilds the chairside_test DB from migrations + seed each run
 ```
 
 Evals: to be added.
