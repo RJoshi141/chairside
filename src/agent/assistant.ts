@@ -46,11 +46,41 @@ function server(url: string, credentialId?: string) {
   return { url, timeoutSeconds: 20, ...(credentialId ? { credentialId } : {}) };
 }
 
+type JsonSchema = Record<string, unknown>;
+
+/**
+ * Vapi wants a single `type` on every property and rejects zod's nullable forms
+ * (`anyOf: [X, null]`, `type: [X, "null"]`). Nullable fields are all optional, so
+ * the model just omits them; the server schema still accepts an explicit null.
+ */
+function forVapi(schema: JsonSchema): JsonSchema {
+  const rest = { ...schema };
+  delete rest.$schema;
+  const props = rest.properties as Record<string, JsonSchema> | undefined;
+  if (!props) return rest;
+  const simplified = Object.fromEntries(
+    Object.entries(props).map(([key, prop]) => {
+      const { anyOf, type, description, ...other } = prop;
+      if (Array.isArray(anyOf)) {
+        const [only, ...more] = (anyOf as JsonSchema[]).filter((s) => s.type !== "null");
+        if (more.length) throw new Error(`${key}: union types aren't supported by Vapi`);
+        return [key, { ...only, ...other, ...(description ? { description } : {}) }];
+      }
+      if (Array.isArray(type)) {
+        const [only, ...more] = type.filter((t) => t !== "null");
+        if (more.length) throw new Error(`${key}: union types aren't supported by Vapi`);
+        return [key, { ...other, type: only, ...(description ? { description } : {}) }];
+      }
+      return [key, prop];
+    }),
+  );
+  return { ...rest, properties: simplified };
+}
+
 export function toolDefinitions(opts: AssistantOptions) {
   const toolsUrl = new URL("/api/tools", opts.serverBaseUrl).toString();
   const functionTools = (Object.keys(toolArgs) as ToolName[]).map((name) => {
-    const parameters = z.toJSONSchema(toolArgs[name], { io: "input" }) as Record<string, unknown>;
-    delete parameters.$schema; // Vapi wants a bare object schema
+    const parameters = forVapi(z.toJSONSchema(toolArgs[name], { io: "input" }) as JsonSchema);
     const wait = WAIT_MESSAGES[name];
     return {
       type: "function" as const,

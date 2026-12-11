@@ -70,6 +70,20 @@ describe("tools", () => {
     expect(JSON.stringify(avail)).not.toContain("$schema");
   });
 
+  it("gives every property a single type, as Vapi requires", () => {
+    for (const t of fnTools()) {
+      for (const [key, prop] of Object.entries(t.function.parameters.properties as Record<string, { type?: unknown }>)) {
+        expect(typeof prop.type, `${t.function.name}.${key}`).toBe("string");
+      }
+    }
+    const avail = fnTools().find((t) => t.function.name === "check_availability")!.function.parameters;
+    expect((avail.properties as Record<string, unknown>).date_to).toEqual({
+      type: "string",
+      pattern: "^\\d{4}-\\d{2}-\\d{2}$",
+      description: "Last date to search, inclusive. Defaults to date_from. At most 14 days.",
+    });
+  });
+
   it("sends tool calls and webhooks to this app with the signing credential", () => {
     for (const t of fnTools()) expect(t.server).toEqual({ url: "https://chairside.example/api/tools", timeoutSeconds: 20, credentialId: "cred_123" });
     expect(assistant.server.url).toBe("https://chairside.example/api/webhooks/vapi");
