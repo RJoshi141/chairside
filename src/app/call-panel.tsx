@@ -134,7 +134,24 @@ function statusText(s: Status) {
 }
 
 function describeError(e: unknown): string {
-  const text = JSON.stringify(e ?? "");
-  if (/permission|NotAllowed/i.test(text)) return "Microphone access was blocked. Allow it in your browser and try again.";
-  return "The call couldn't connect. Try again in a moment.";
+  const detail = findMessage(e);
+  if (/permission|NotAllowed/i.test(detail ?? "")) return "Microphone access was blocked. Allow it in your browser and try again.";
+  return detail ? `The call couldn't connect: ${detail}` : "The call couldn't connect. Try again in a moment.";
+}
+
+// The SDK's errors nest the API's message at varying depths (and Error fields don't
+// survive JSON.stringify), so dig for the first readable message.
+function findMessage(e: unknown, depth = 0): string | null {
+  if (depth > 4 || e == null) return null;
+  if (typeof e === "string") return e || null;
+  if (e instanceof Error && e.message) return e.message;
+  if (typeof e !== "object") return null;
+  const o = e as Record<string, unknown>;
+  if (Array.isArray(o.message)) return o.message.join("; ");
+  if (typeof o.message === "string" && o.message) return o.message;
+  for (const key of ["error", "errorMsg", "data", "body"]) {
+    const found = findMessage(o[key], depth + 1);
+    if (found) return found;
+  }
+  return null;
 }
