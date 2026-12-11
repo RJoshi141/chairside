@@ -17,9 +17,12 @@
     "db:reset": "dbmate --migrations-dir db/migrations --schema-file db/schema.sql drop && pnpm db:migrate && pnpm db:seed",
     "test": "dotenv -e .env -- vitest run",
     "db:types": "dotenv -e .env -- kysely-codegen --dialect postgres --out-file src/db/types.ts --exclude-pattern schema_migrations",
-    "agent:print": "dotenv -e .env.local -- tsx scripts/print-assistant.mts"
+    "agent:print": "dotenv -e .env.local -- tsx scripts/print-assistant.mts",
+    "agent:sync": "dotenv -e .env.local -- tsx scripts/sync-assistant.mts",
+    "tunnel": "cloudflared tunnel --url http://localhost:3000"
   },
   "dependencies": {
+    "@vapi-ai/web": "^3.1.1",
     "kysely": "^0.29.9",
     "next": "16.5.1",
     "pg": "^8.23.1",
