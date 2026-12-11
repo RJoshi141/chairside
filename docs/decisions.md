@@ -91,3 +91,18 @@ Routes take the shop from `SHOP_ID`, in one function (`currentShopId`). With rea
 
 ## 2026-12-10: No price quotes for consult services
 For color correction and extensions the agent explains that pricing depends on the consult and offers the free consult (or a callback). It never quotes a figure, not even "usually starts around". A wrong number said on the phone becomes the caller's expectation, and the owner is the one who has to walk it back.
+
+## 2026-12-10: Prompt versions are frozen files
+Each prompt lives in `src/agent/prompts/vN.ts` and is never edited after release; a change is a new version, and `CURRENT_PROMPT` points at the live one. The version rides on the assistant's metadata and lands on every call row. The version names the template: shop facts (hours, prices, who does what) are filled in from the database when the assistant is built, so the prompt can't disagree with what the tools enforce.
+
+## 2026-12-10: Today's date comes from Vapi at call time
+The assistant is saved once, so the date can't be baked in. The prompt uses Vapi's Liquid date filter in the shop's timezone, including a YYYY-MM-DD form for tool arguments, so "next Tuesday" resolves against the shop's calendar rather than UTC.
+
+## 2026-12-10: Claude Sonnet 5.5 at temperature 0.3
+Consult detection is a judgment call on loosely worded requests, so the default is Sonnet. Haiku 5.5 would cut latency; the evals will show whether it holds the consult rule. Low temperature because following the rules consistently matters more than variety.
+
+## 2026-12-10: The agent says it's automated
+The first message says "I'm the shop's automated receptionist", and the prompt tells it to answer plainly if asked. Callers should know who they're talking to, and it sets expectations for the occasional mishearing.
+
+## 2026-12-10: Tool JSON Schema generated from the zod schemas
+`z.toJSONSchema` turns the same schemas the server validates into the tool parameters on the assistant, so a new argument or a changed requirement can't be added in one place and missed in the other. Tools are defined inline on the saved assistant so they version with the prompt.
