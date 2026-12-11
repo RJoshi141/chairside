@@ -22,7 +22,9 @@ export function verifyVapiSignature(
   const signature = headers.get("x-signature");
   const timestamp = headers.get("x-timestamp");
   if (!signature || !timestamp || !/^\d+$/.test(timestamp)) return false;
-  if (Math.abs(now - Number(timestamp)) > SIGNATURE_TOLERANCE_MS) return false;
+  // Documented as Unix ms, but seconds are common for HMAC webhooks; a ms value is > 1e12.
+  const sentAt = Number(timestamp) < 1e12 ? Number(timestamp) * 1000 : Number(timestamp);
+  if (Math.abs(now - sentAt) > SIGNATURE_TOLERANCE_MS) return false;
 
   const expected = createHmac("sha256", secret).update(`${timestamp}.${rawBody}`).digest();
   const given = Buffer.from(signature.replace(/^sha256=/, ""), "hex");

@@ -26,6 +26,12 @@ describe("verifyVapiSignature", () => {
     expect(verifyVapiSignature(BODY, headers(signVapiBody(BODY, "other", NOW)), SECRET, NOW)).toBe(false);
   });
 
+  it("accepts a timestamp in seconds as well as milliseconds", () => {
+    const seconds = Math.floor(NOW / 1000);
+    expect(verifyVapiSignature(BODY, headers(signVapiBody(BODY, SECRET, seconds)), SECRET, NOW)).toBe(true);
+    expect(verifyVapiSignature(BODY, headers(signVapiBody(BODY, SECRET, seconds - 600)), SECRET, NOW)).toBe(false);
+  });
+
   it("rejects a stale timestamp, which would allow replays", () => {
     const h = signVapiBody(BODY, SECRET, NOW - 10 * 60_000);
     expect(verifyVapiSignature(BODY, headers(h), SECRET, NOW)).toBe(false);
