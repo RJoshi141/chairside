@@ -16,7 +16,8 @@
     "db:seed": "dotenv -e .env -- sh -c 'psql \"$DATABASE_URL\" -q -v ON_ERROR_STOP=1 -f db/seed.sql'",
     "db:reset": "dbmate --migrations-dir db/migrations --schema-file db/schema.sql drop && pnpm db:migrate && pnpm db:seed",
     "test": "dotenv -e .env -- vitest run",
-    "db:types": "dotenv -e .env -- kysely-codegen --dialect postgres --out-file src/db/types.ts --exclude-pattern schema_migrations"
+    "db:types": "dotenv -e .env -- kysely-codegen --dialect postgres --out-file src/db/types.ts --exclude-pattern schema_migrations",
+    "agent:print": "dotenv -e .env.local -- tsx scripts/print-assistant.mts"
   },
   "dependencies": {
     "kysely": "^0.29.9",
