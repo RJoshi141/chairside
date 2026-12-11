@@ -67,3 +67,24 @@ No caller ID in v1, so clients are keyed by normalized E.164 phone. Reschedule a
 
 ## 2026-12-10: Separate test database
 Tests rebuild `chairside_test` from migrations and seed on every run and never touch the dev database. Files run serially against it.
+
+## 2026-12-10: HMAC signatures on every Vapi request
+Tool calls and webhooks both check Vapi's HMAC credential (sha256 over `{timestamp}.{body}`, hex, `x-signature` / `x-timestamp`) on the raw body, with a constant-time compare and a 5 minute window against replays. A missing secret rejects everything, so a misconfigured deploy fails closed. Vapi only attaches credentials to server URLs saved in its dashboard, not inline per-call config, so the assistant and tools have to be saved there.
+
+## 2026-12-10: One tool endpoint, schemas shared with the agent
+All tools go to `POST /api/tools` and dispatch by name. Argument schemas are zod in `src/agent/tools.ts`: the server validates with them, and the assistant's JSON Schema will be generated from the same objects. Calls in one request run sequentially so two bookings in a turn can't race each other.
+
+## 2026-12-10: Expected tool failures are results, not errors
+"Slot gone", "needs a consult" or a bad date come back in `result` as `{ ok: false, error, message }`, with the message written for the agent to act on. Vapi's `error` field is only for unexpected exceptions. Every response is a 200, because Vapi treats anything else as "no result".
+
+## 2026-12-10: Calls are created by whichever message arrives first
+A tool call, status update or end-of-call report can each be the first we hear of a call, so each upserts the `calls` row. The first prompt version recorded wins. It's read from the assistant's metadata; if it's missing the row says `unknown` rather than guessing.
+
+## 2026-12-10: Outcome is the strongest action seen
+Tools record outcomes as they succeed, ranked booked > consult booked > rescheduled > cancelled > callback queued. The end-of-call report sets `no_outcome` if nothing was captured, and queues a `no_booking` callback when we have a number to call. Telling "question answered" apart from "no outcome" needs the post-call extraction, which comes later.
+
+## 2026-12-10: Webhooks claimed in the ledger, inside the same transaction
+Each handled webhook inserts `(provider, dedupe_key)` into `webhook_events` in the transaction that applies it. A repeat is a no-op, and a failure rolls back the claim so Vapi's retry is processed. End-of-call reports dedupe per call; status updates per call and status.
+
+## 2026-12-10: Shop from env in v1
+Routes take the shop from `SHOP_ID`, in one function (`currentShopId`). With real phone numbers it'll come from the dialed number.
