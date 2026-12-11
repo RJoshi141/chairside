@@ -80,4 +80,4 @@ Payments and deposits, SMS reminders, multi-location, an owner settings UI (shop
 ## Open questions
 
 - Do callers accept a consult, or does it feel like a brush-off? Test the wording in evals.
-- How much should the agent quote for consult services ("color correction usually starts around $200")? Helpful, but risky if it's wrong.
+- ~~How much should the agent quote for consult services?~~ Resolved 2026-12-10: no quotes, only the consult. See decisions.

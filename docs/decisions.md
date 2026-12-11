@@ -88,3 +88,6 @@ Each handled webhook inserts `(provider, dedupe_key)` into `webhook_events` in t
 
 ## 2026-12-10: Shop from env in v1
 Routes take the shop from `SHOP_ID`, in one function (`currentShopId`). With real phone numbers it'll come from the dialed number.
+
+## 2026-12-10: No price quotes for consult services
+For color correction and extensions the agent explains that pricing depends on the consult and offers the free consult (or a callback). It never quotes a figure, not even "usually starts around". A wrong number said on the phone becomes the caller's expectation, and the owner is the one who has to walk it back.
